@@ -1,0 +1,417 @@
+HTML
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚡ 5秒極速認人挑戰賽 ⚡</title>
+    <style>
+        /* CSS 視覺設計：潮流霓虹科技感 */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+        }
+
+        body {
+            background: #0b0f19;
+            color: #f1f5f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: #111827;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6), 0 0 15px rgba(236, 72, 153, 0.2);
+            padding: 30px;
+            max-width: 550px;
+            width: 100%;
+            text-align: center;
+            border: 1px solid #1f2937;
+        }
+
+        h1 {
+            font-size: 28px;
+            color: #ec4899;
+            margin-bottom: 8px;
+            text-shadow: 0 0 10px rgba(236, 72, 153, 0.4);
+        }
+
+        .subtitle {
+            color: #9ca3af;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        /* 選擇畫面佈局 */
+        .mode-selection {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .mode-btn {
+            padding: 18px;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #ffffff;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .btn-easy { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+        .btn-easy:hover { transform: translateY(-2px); box-shadow: 0 0 15px rgba(59, 130, 246, 0.5); }
+        .btn-hard { background: linear-gradient(135deg, #ec4899, #be185d); }
+        .btn-hard:hover { transform: translateY(-2px); box-shadow: 0 0 15px rgba(236, 72, 153, 0.5); }
+
+        /* 遊戲主要畫面 */
+        .game-screen {
+            display: none;
+        }
+
+        .info-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            font-size: 15px;
+            color: #9ca3af;
+            background: #1f2937;
+            padding: 10px 20px;
+            border-radius: 10px;
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-weight: bold;
+            color: white;
+        }
+
+        /* 5秒倒數條 */
+        .timer-container {
+            width: 100%;
+            height: 8px;
+            background: #374151;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .timer-bar {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #10b981, #ef4444);
+            transition: width 0.05s linear;
+        }
+
+        /* 圖片容器：維持比例，避免因為圖片長寬不同導致按鈕移位 */
+        .image-container {
+            width: 100%;
+            height: 320px;
+            background: #030712;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            border: 2px solid #374151;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .image-container img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        /* 選項 */
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .option-btn {
+            background: #1f2937;
+            color: #f3f4f6;
+            border: 2px solid #374151;
+            padding: 16px 10px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: #374151;
+            border-color: #ec4899;
+        }
+
+        .option-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* 答題回饋狀態 */
+        .correct { background: #10b981 !important; border-color: #34d399 !important; color: white; }
+        .wrong { background: #ef4444 !important; border-color: #f87171 !important; color: white; }
+
+        .feedback-text {
+            font-size: 18px;
+            font-weight: bold;
+            min-height: 28px;
+            margin-bottom: 20px;
+        }
+
+        .control-btn {
+            background: #ec4899;
+            color: white;
+            border: none;
+            padding: 12px 40px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            display: none;
+            margin: 0 auto;
+            box-shadow: 0 4px 10px rgba(236, 72, 153, 0.3);
+        }
+
+        .control-btn:hover { background: #db2777; }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <div id="start-screen">
+            <h1>⚡ 5秒極速認人挑戰賽 ⚡</h1>
+            <p class="subtitle">題庫每關有 10 題，隨機抽 5 題考驗你的眼力！每題 10 分，滿分 50 分！</p>
+            <div class="mode-selection">
+                <button class="mode-btn btn-easy" onclick="startGame('easy')">🟢 初級挑戰版 (隨機 5 題)</button>
+                <button class="mode-btn btn-hard" onclick="startGame('hard')">🔴 高級進階版 (隨機 5 題)</button>
+            </div>
+        </div>
+
+        <div id="game-screen" class="game-screen">
+            <div class="info-bar">
+                <div>模式: <span id="mode-badge" class="badge">-</span></div>
+                <div>題數: <span id="progress-text">0 / 5</span></div>
+                <div>目前得分: <span id="score-text" style="color:#ec4899; font-weight:bold;">0</span></div>
+            </div>
+
+            <div class="timer-container">
+                <div class="timer-bar" id="timer-bar"></div>
+            </div>
+
+            <div class="image-container">
+                <img id="question-img" src="" alt="圖片載入中...">
+            </div>
+
+            <div class="feedback-text" id="feedback-msg">準備倒數...</div>
+
+            <div class="options-grid">
+                <button class="option-btn" onclick="submitAnswer(0)" id="opt0">選項 1</button>
+                <button class="option-btn" onclick="submitAnswer(1)" id="opt1">選項 2</button>
+                <button class="option-btn" onclick="submitAnswer(2)" id="opt2">選項 3</button>
+                <button class="option-btn" onclick="submitAnswer(3)" id="opt3">選項 4</button>
+            </div>
+
+            <button class="control-btn" id="next-btn" onclick="nextQuestion()">下一題 🚀</button>
+            <button class="control-btn" id="restart-btn" onclick="returnToMenu()">返回主選單 🏠</button>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================
+        // 🛠️ 題庫資料核心設定區（初級高級各有 10 題，皆已綁定指定圖片名稱）
+        // =========================================================
+        const quizDatabase = {
+            // --- 初級版：10 題庫 ---
+            easy: [
+                { imgUrl: "295da3aab6ef7b3609dd7bb8cf801aaff5a92bdd8924941666bcffcb63844cb1b_o_st.webp", options: ["章昊", "沈泉鋭", "韓維辰", "朴乾旭"], answer: 2 },
+                { imgUrl: "250718_Lee_Ji-eun_(이지은) (2).png", options: ["iu", "太妍", "秀智", "潤娥"], answer: 0 },
+                { imgUrl: "images.jpg", options: ["蔣萬安", "陳其邁", "柯文哲", "盧秀燕"], answer: 1 },
+                { imgUrl: "o8eLIzIlCAAQSD2QAI1EeAHALJuGlL8CfInerD~tplv-dy-aweme-images_q75.webp", options: ["ian", "Karry", "Roy", "Jackson"], answer: 0 },
+                { imgUrl: "oUQMKAfAQFBAQlXA97NAE9e8fyfsQfHKKIE5KC~tplv-dy-aweme-images-v2_3000_3000_q75 (1).webp", options: ["珉奎", " Hoshi", "淨漢", "全圓佑"], answer: 3 },
+                { imgUrl: "unnamed.jpg", options: ["Jimin", "V", "Jungkook", "Suga"], answer: 1 },
+                { imgUrl: "lisa-manopal-blackpink-nike-2.jpg", options: ["Jennie", "Jisoo", "lisa", "Rosé"], answer: 2 },
+                { imgUrl: "original.jpg", options: ["許光漢", "施柏宇", "林柏宏", "劉以豪"], answer: 0 },
+                { imgUrl: "cc928649-b38c-48e5-8b28-2b0ce666508d.jpg", options: ["周湯豪", "鼓鼓", "蕭敬騰", "潘瑋柏"], answer: 0 },
+                // 自訂第10題
+                { imgUrl: "jay_chou.jpg", options: ["林俊傑", "周杰倫", "王力宏", "陶喆"], answer: 1 }
+            ],
+
+            // --- 高級版：10 題庫 ---
+            hard: [
+                { imgUrl: "IMG_7597.jpeg", options: ["WISH", "SAKUYA", "YUSHI", "RYO"], answer: 1 },
+                { imgUrl: "IMG123.webp", options: ["朴成淏", "李漢", "明宰鉉", "SUNGHO"], answer: 0 },
+                { imgUrl: "6739AD4FC39EB1731833167.jpeg", options: ["金弘中", "丁潤浩", "崔傘", "姜呂尚"], answer: 2 },
+                { imgUrl: "1000.webp", options: ["沈羽潔", "趙露思", "虞書欣", "張婧儀"], answer: 0 },
+                { imgUrl: "w700d1q75cms.jpg", options: ["信源", "閆桉", "珍虎", "Hui"], answer: 1 },
+                { imgUrl: "26de1df16ea5bcfc11245b320c9cbb6c31fc43602c2e1c3bfe7dc2a8a0f0b8db2_o_st.webp", options: ["章昊", "成韓彬", "金地雄", "劉昇彥"], answer: 3 },
+                { imgUrl: "278041668_1092303494650623_8277976173000159159_n.jpg", options: ["蔡承祐", "林佳辰", "高有翔", "高胥崴"], answer: 0 },
+                { imgUrl: "img-8646-695d982b03e0c.avif", options: ["陳子輇", "賴偉明", "黃莑茗", "林毓家"], answer: 1 },
+                // 幫你用第9題
+                { imgUrl: "IMG_9999.jpeg", options: ["Karina", "Winter", "Giselle", "Ningning"], answer: 0 },
+                // 幫你用第10題
+                { imgUrl: "IMG_8888.jpeg", options: ["安兪真", "張員瑛", "Rei", "Liz"], answer: 1 }
+            ]
+        };
+        // =========================================================
+
+        let gameQuestions = []; // 存放當前抽出的 5 題
+        let currentIndex = 0;
+        let score = 0;
+        let timeLeft = 5.0;
+        let timerInterval = null;
+        const totalDuration = 5.0;
+
+        // 開始遊戲（洗牌與隨機抽取 5 題）
+        function startGame(mode) {
+            // 複製題庫
+            let pool = [...quizDatabase[mode]];
+            
+            // Fisher-Yates 洗牌演算法
+            for (let i = pool.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [pool[i], pool[j]] = [pool[j], pool[i]];
+            }
+            
+            // 固定截取前 5 題
+            gameQuestions = pool.slice(0, 5);
+            
+            currentIndex = 0;
+            score = 0;
+
+            // 切換畫面
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('game-screen').style.display = 'block';
+
+            const badge = document.getElementById('mode-badge');
+            if(mode === 'easy') { badge.innerText = '初級'; badge.style.background = '#3b82f6'; }
+            if(mode === 'hard') { badge.innerText = '高級'; badge.style.background = '#ec4899'; }
+
+            document.getElementById('score-text').innerText = score;
+            
+            loadQuestion();
+        }
+
+        // 載入當前題目
+        function loadQuestion() {
+            clearInterval(timerInterval);
+            timeLeft = totalDuration;
+
+            document.getElementById('progress-text').innerText = `${currentIndex + 1} / 5`;
+            document.getElementById('feedback-msg').innerText = "⏱️ 倒數 5 秒，請速答！";
+            document.getElementById('feedback-msg').style.color = "#f1f5f9";
+            document.getElementById('next-btn').style.display = 'none';
+
+            const q = gameQuestions[currentIndex];
+            document.getElementById('question-img').src = q.imgUrl;
+
+            // 載入選項
+            for (let i = 0; i < 4; i++) {
+                const btn = document.getElementById(`opt${i}`);
+                btn.innerText = q.options[i];
+                btn.className = 'option-btn';
+                btn.disabled = false;
+            }
+
+            // 5 秒計時器迴圈 (每 50 毫秒跑一次讓條形圖平滑遞減)
+            timerInterval = setInterval(() => {
+                timeLeft -= 0.05;
+                const percentage = (timeLeft / totalDuration) * 100;
+                document.getElementById('timer-bar').style.width = `${percentage}%`;
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    handleTimeOut();
+                }
+            }, 50);
+        }
+
+        // 玩家點擊選項
+        function submitAnswer(selectedIndex) {
+            clearInterval(timerInterval);
+            disableOptions();
+
+            const correctIndex = gameQuestions[currentIndex].answer;
+
+            if (selectedIndex === correctIndex) {
+                score += 10; // 一題 10 分
+                document.getElementById('score-text').innerText = score;
+                document.getElementById(`opt${selectedIndex}`).classList.add('correct');
+                document.getElementById('feedback-msg').innerText = "🎯 答對了！得到 10 分！";
+                document.getElementById('feedback-msg').style.color = "#10b981";
+            } else {
+                document.getElementById(`opt${selectedIndex}`).classList.add('wrong');
+                document.getElementById(`opt${correctIndex}`).classList.add('correct');
+                document.getElementById('feedback-msg').innerText = "❌ 答錯了！眼睛看清楚喔！";
+                document.getElementById('feedback-msg').style.color = "#ef4444";
+            }
+
+            showControl();
+        }
+
+        // 時間超時處理
+        function handleTimeOut() {
+            disableOptions();
+            const correctIndex = gameQuestions[currentIndex].answer;
+            document.getElementById(`opt${correctIndex}`).classList.add('correct');
+            document.getElementById('timer-bar').style.width = '0%';
+            document.getElementById('feedback-msg').innerText = "⏰ 時間到！反應太慢囉！";
+            document.getElementById('feedback-msg').style.color = "#fbbf24";
+
+            showControl();
+        }
+
+        function disableOptions() {
+            for (let i = 0; i < 4; i++) {
+                document.getElementById(`opt${i}`).disabled = true;
+            }
+        }
+
+        // 顯示下一題按鈕或進行總結算
+        function showControl() {
+            if (currentIndex < 4) {
+                document.getElementById('next-btn').style.display = 'block';
+            } else {
+                // 滿 5 題後
+                let finalComment = "";
+                if (score === 50) {
+                    finalComment = "🎉 太神了！完美的滿分 50 分！🏆";
+                } else if (score >= 30) {
+                    finalComment = `👍 還不錯喔！總分：${score} / 50 分`;
+                } else {
+                    finalComment = `💩 要再多做功課喔！總分：${score} / 50 分`;
+                }
+                document.getElementById('feedback-msg').innerText = finalComment;
+                document.getElementById('feedback-msg').style.color = "#60a5fa";
+                document.getElementById('restart-btn').style.display = 'block';
+            }
+        }
+
+        function nextQuestion() {
+            currentIndex++;
+            loadQuestion();
+        }
+
+        function returnToMenu() {
+            document.getElementById('restart-btn').style.display = 'none';
+            document.getElementById('game-screen').style.display = 'none';
+            document.getElementById('start-screen').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
